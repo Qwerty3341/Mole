@@ -25,8 +25,3 @@ double bytes_to_tb(unsigned long long bytes)
 {
     return bytes / 1099511627776.0;
 }
-
-/* double bytes_to_percent(unsigned long long bytes) */
-/* { */
-/*  */
-/* } */

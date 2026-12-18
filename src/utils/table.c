@@ -1,31 +1,53 @@
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <table_info.h>
 
-static const char* make_mole_header();
-static void make_line(char begin_char, unsigned int line_length);
-static void make_sub_header(const char* sub_header_title, const char* const columns[], size_t column_count);
-static void make_rows(const char* const rows[], size_t row_count);
+typedef struct {
+    unsigned int number_of_rows;
+    unsigned int number_of_cols;
+    char* title;
+    int* matrix;
+} Table;
 
-void make_table(void)
+Table* create_table(unsigned int rows, unsigned int cols, char* title)
 {
-    /* Molefetch header */
-    make_line('#', 60);
-    printf("%s\n", make_mole_header());
-    make_line('#', 60);
+    Table* t = malloc(sizeof(Table));
+    if (t == NULL)
+        return NULL;
 
-    /* Headers for info */
-    // RAM
-    make_sub_header(ram_header, ram_columns, ram_columns_count);
-    make_rows(ram_info_rows, ram_info_rows_count);
-    // Os Info
-    make_sub_header(os_header, NULL, os_info_rows_count);
-    make_rows(os_info_rows, os_info_rows_count);
+    t->number_of_rows = rows;
+    t->number_of_cols = cols;
+    t->title = title;
 
+    t->matrix = calloc((size_t)rows * cols, sizeof(int));
+    if (t->matrix == NULL) {
+        free(t);
+        return NULL;
+    }
+    return t;
 }
 
-static void make_line(char begin_char, unsigned int line_length)
+int table_get_element(Table *t, unsigned int r, unsigned int c)
+{
+    return t->matrix[r * t->number_of_cols + c];
+}
+
+void table_set_value(Table *t, unsigned int r, unsigned int c, int value)
+{
+    t->matrix[r * t->number_of_cols + c] = value;
+}
+
+void table_destroy(Table *t) 
+{
+    if(t == NULL) return;
+
+    free(t->matrix);
+    free(t);
+}
+
+void make_line(char begin_char, unsigned int line_length)
 {
     putchar(begin_char);
     for (unsigned int i = 0; i < line_length; i++)
@@ -34,47 +56,9 @@ static void make_line(char begin_char, unsigned int line_length)
     putchar('\n');
 }
 
-static void make_sub_header(const char* sub_header_title, const char* const columns[], size_t column_count)
-{
-    /*NOTE
-     * This function can recive the columns arg like NULL
-     * if thats the case don't will print the columns for the table
-     * */
-
-    /* Header content */
-    printf("| %s", sub_header_title);
-
-    if (columns == NULL) {
-        putchar('|');
-        /* Final line */
-        putchar('\n');
-        make_line('|', 60);
-    } else {
-        for (size_t c = 0; c < column_count; c++) {
-            printf("| %s ", columns[c]);
-        }
-        putchar('|');
-        /* Final line */
-        putchar('\n');
-        make_line('|', 60);
-    }
-}
-
-static const char* make_mole_header()
+const char* make_mole_header()
 {
     return "| ██▄  ▄██  ▄▄▄  ▄▄    ▄▄▄▄▄ ▄▄▄▄▄ ▄▄▄▄▄ ▄▄▄▄▄▄ ▄▄▄▄ ▄▄ ▄▄ |\n"
            "| ██ ▀▀ ██ ██▀██ ██    ██▄▄  ██▄▄  ██▄▄    ██  ██▀▀▀ ██▄██ |\n"
            "| ██    ██ ▀███▀ ██▄▄▄ ██▄▄▄ ██    ██▄▄▄   ██  ▀████ ██ ██ |\n";
-}
-
-static void make_rows(const char* const rows[], size_t row_count)
-{
-    // The line for the header was done in the make_sub_header function
-    for (size_t r = 0; r < row_count; r++) {
-        printf("| %s :", rows[r]);
-        putchar('\n');
-    }
-
-    // Final line
-    make_line('|', 60);
 }
