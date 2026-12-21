@@ -9,7 +9,8 @@
 
 /*ALGORITHM:
  * 1. Write the molefetch header
- * 2. Write a row
+ * 2. Write SubHeader
+ * 3. Write rows
  * */
 
 #include <stddef.h>
@@ -17,7 +18,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <table.h>
-
 
 const char* MOLE_HEADER = "| ██▄  ▄██  ▄▄▄  ▄▄    ▄▄▄▄▄ ▄▄▄▄▄ ▄▄▄▄▄ ▄▄▄▄▄▄ ▄▄▄▄ ▄▄ ▄▄ |\n"
                           "| ██ ▀▀ ██ ██▀██ ██    ██▄▄  ██▄▄  ██▄▄    ██  ██▀▀▀ ██▄██ |\n"
@@ -38,7 +38,7 @@ void make_mole_header()
     printf("%s", MOLE_HEADER);
 }
 
-void write_subheader_with_columns(SubHeader *s)
+void write_subheader_with_columns(SubHeader* s)
 {
     printf("|%s", s->name);
     for (size_t e = 0; e < s->ncols; e++) {
@@ -49,6 +49,14 @@ void write_subheader_with_columns(SubHeader *s)
 }
 
 void write_subheader_without_columns()
-{ }
+{
+}
 
-
+void write_row(const char* name, const char* const* data_arr, size_t arr_size)
+{
+    printf("|%s:", name);
+    for (size_t i = 0; i < arr_size; i++) {
+        printf(" %s |", data_arr[i]);
+    }
+    printf("\n");
+}
