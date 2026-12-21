@@ -13,10 +13,16 @@
 #include <ram.h>
 #include <stddef.h>
 #include <stdio.h>
-#include <stdlib.h>
+
+typedef struct {
+    char bytes[32];
+    char gb[32];
+    char tb[32];
+    char percent[32];
+} RowValues;
 
 static void make_ram_table(void);
-static unsigned int* process_data(unsigned long initial_data, unsigned long division_persent);
+static RowValues pass_data_to_units(unsigned long kb, unsigned long total_kb);
 
 #define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
 
@@ -37,10 +43,36 @@ static void make_ram_table(void)
     };
     write_subheader_with_columns(&ram_header);
 
-    // Rows
+    /*---------------*
+     * Writing Rows
+     *--------------*/
+
     RamInfo ram = get_ram_info();
-    unsigned int data_for_ram_total = process_data(ram.ram_available, ram.ram_available);
-    write_row("RAM Total", data_for_ram_total, ARRAY_SIZE(data_for_ram_total));
+
+    // ram_total;
+    RowValues ram_total_info = pass_data_to_units(ram.ram_total, ram.ram_total);
+    const char* ram_total_values[] = { ram_total_info.bytes, ram_total_info.gb, ram_total_info.tb, ram_total_info.percent };
+    write_row("RAM Total", ram_total_values, ARRAY_SIZE(ram_total_values));
+
+    // ram_free;
+    RowValues ram_free_info = pass_data_to_units(ram.ram_free, ram.ram_total);
+    const char* ram_free_values[] = { ram_free_info.bytes, ram_free_info.gb, ram_free_info.tb, ram_free_info.percent };
+    write_row("RAM Free", ram_free_values, ARRAY_SIZE(ram_free_values));
+
+    // ram_available;
+    RowValues ram_available_info = pass_data_to_units(ram.ram_available, ram.ram_total);
+    const char* ram_available_values[] = { ram_available_info.bytes, ram_available_info.gb, ram_available_info.tb, ram_available_info.percent };
+    write_row("RAM Available", ram_available_values, ARRAY_SIZE(ram_available_values));
+
+    // swap_total;
+    RowValues swap_total_info = pass_data_to_units(ram.swap_total, ram.swap_total);
+    const char* swap_total_values[] = { swap_total_info.bytes, swap_total_info.gb, swap_total_info.tb, swap_total_info.percent };
+    write_row("Swap Total", swap_total_values, ARRAY_SIZE(swap_total_values));
+
+    // swap_free;
+    RowValues swap_free_info = pass_data_to_units(ram.swap_free, ram.swap_total);
+    const char* swap_free_values[] = { swap_free_info.bytes, swap_free_info.gb, swap_free_info.tb, swap_free_info.percent };
+    write_row("Swap Free", swap_free_values, ARRAY_SIZE(swap_free_values));
 }
 
 /* static void make_os_info_table() { } */
@@ -49,16 +81,14 @@ static void make_ram_table(void)
 /* static void make_net_table() { } */
 /* static void make_ip_table() { } */
 
-static unsigned int* process_data(unsigned long initial_data,
-    unsigned long division_persent)
+static RowValues pass_data_to_units(unsigned long kb, unsigned long total_kb)
 {
-    // Pass from Bytes -> GB -> TB -> %
-    unsigned int* data = malloc(3 * sizeof *data);
-    if (!data)
-        return NULL;
+    RowValues values;
 
-    data[0] = (unsigned int)kb_to_gb(initial_data);
-    data[1] = (unsigned int)kb_to_tb(initial_data);
-    data[2] = (unsigned int)bytes_to_percent(initial_data, division_persent);
-    return data;
+    snprintf(values.bytes, sizeof(values.bytes), "%lu", kb * 1024UL);
+    snprintf(values.gb, sizeof(values.gb), "%.2f", kb_to_gb(kb));
+    snprintf(values.tb, sizeof(values.tb), "%.4f", kb_to_tb(kb));
+    snprintf(values.percent, sizeof(values.percent), "%.2f%%", bytes_to_percent(kb, total_kb));
+
+    return values;
 }
