@@ -13,14 +13,12 @@
 #include <stdio.h>
 
 /* Section titles */
-static char* const ram_header = "RAM INFO";
 /* static char* const resources_header = "RESOURCES"; */
 /* static char* const cpu_gpu_header = "CPU / GPU"; */
 /* static char* const os_header = "OS INFO"; */
 /* static char* const net_header = "NET INFO"; */
 
 /* Columns */
-static char* ram_columns[] = { "Bytes", "GigaBytes", "TeraBytes", "Percent" };
 /* static size_t ram_columns_count = sizeof(ram_columns) / sizeof(ram_columns[0]); */
 /* static char* const resources_columns[] = { "Bytes", "GigaBytes", "TeraBytes", "Percent" }; */
 /* static size_t resources_columns_count = sizeof(resources_columns) / sizeof(resources_columns[0]); */
@@ -30,7 +28,7 @@ static char* ram_columns[] = { "Bytes", "GigaBytes", "TeraBytes", "Percent" };
 /* static size_t net_columns_count = sizeof(net_columns) / sizeof(net_columns[0]); */
 
 /* Rows */
-static char* ram_rows[] = { "RAM Total", "RAM Free", "RAM Available", "Swap Total", "Swap Free" };
+/* static char* ram_rows[] = { "RAM Total", "RAM Free", "RAM Available", "Swap Total", "Swap Free" }; */
 /* static const size_t ram_info_rows_count = sizeof(ram_info_rows) / sizeof(ram_info_rows[0]); */
 /* static const char* const resources_rows[] = { "Disk Usage", "Disk Free", "VRAM Total", "VRAM Used" }; */
 /* static const size_t resources_rows_count = sizeof(resources_rows) / sizeof(resources_rows[0]); */
@@ -43,38 +41,25 @@ static char* ram_rows[] = { "RAM Total", "RAM Free", "RAM Available", "Swap Tota
 /* static const char* const net_extra_rows[] = { "IP" }; */
 /* static const size_t net_extra_rows_count = sizeof(net_extra_rows) / sizeof(net_extra_rows[0]); */
 
-static void make_ram_table();
-static const char* make_mole_header();
-static void make_mole_fetch();
-/* static void make_os_info_table(); */
-/* static void make_cpu_gpu_table(); */
-/* static void make_resources_table(); */
-/* static void make_net_table(); */
-/* static void make_ip_table(); */
+static void make_ram_table(void);
 
 #define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
 
-void mole()
-{
-    make_mole_fetch();
-}
-
-static void make_mole_fetch()
+void mole(void)
 {
     make_mole_header();
     make_ram_table();
 }
 
-static void make_ram_table()
+static void make_ram_table(void)
 {
-    /* RamInfo ram_info = { 0 }; */
-    Table* ram_table = create_table(ARRAY_SIZE(ram_rows), ARRAY_SIZE(ram_columns), ram_header);
-    if (ram_table == NULL)
-        return;
-    fill_rows_format(ram_table, ram_rows);
-    fill_cols_format(ram_table, ram_columns);
-    format_table(ram_table);
-    table_destroy(ram_table);
+    const char* ram_columns[] = { "Bytes", "GigaBytes", "TeraBytes", "Percent" };
+    SubHeader ram_header = {
+        "RAM INFO",
+        ram_columns,
+        ARRAY_SIZE(ram_columns)
+    };
+    write_subheader_with_columns(&ram_header);
 }
 
 /* static void make_os_info_table() { } */
@@ -82,10 +67,3 @@ static void make_ram_table()
 /* static void make_resources_table() { } */
 /* static void make_net_table() { } */
 /* static void make_ip_table() { } */
-
-static const char* make_mole_header()
-{
-    return "| ██▄  ▄██  ▄▄▄  ▄▄    ▄▄▄▄▄ ▄▄▄▄▄ ▄▄▄▄▄ ▄▄▄▄▄▄ ▄▄▄▄ ▄▄ ▄▄ |\n"
-           "| ██ ▀▀ ██ ██▀██ ██    ██▄▄  ██▄▄  ██▄▄    ██  ██▀▀▀ ██▄██ |\n"
-           "| ██    ██ ▀███▀ ██▄▄▄ ██▄▄▄ ██    ██▄▄▄   ██  ▀████ ██ ██ |\n";
-}
