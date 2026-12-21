@@ -1,13 +1,13 @@
 #ifndef RAM
 #define RAM value
-struct RamInfo {
+typedef struct {
     unsigned long ram_total;
     unsigned long ram_free;
     unsigned long ram_available;
     unsigned long swap_total;
     unsigned long swap_free;
-};
+} RamInfo;
 
-struct RamInfo get_ram_info();
+RamInfo get_ram_info();
 
 #endif /* ifndef RAM */

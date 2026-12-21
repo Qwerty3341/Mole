@@ -1,12 +1,20 @@
-#include <stddef.h>
-
 #ifndef TABLE
 #define TABLE value
 
-const char* make_mole_header();
-void make_line(char begin_char, unsigned int line_length);
-void make_sub_header(const char* sub_header_title, const char* const columns[], size_t column_count);
-void make_rows(const char* const rows[], size_t row_count);
+typedef struct {
+    unsigned int number_of_rows;
+    unsigned int number_of_cols;
+    char** columns_names;
+    char** rows_names;
+    char* title;
+    int* matrix;
+} Table;
 
+Table* create_table(unsigned int rows, unsigned int cols, char* title);
+void table_print(Table* t);
+void fill_cols_format(Table* t, char** cols_arr);
+void fill_rows_format(Table* t, char** rows_arr);
+void format_table(Table* t);
+void table_destroy(Table* t);
 
 #endif /* ifndef TABLE */

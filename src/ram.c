@@ -16,10 +16,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct RamInfo get_ram_info()
+RamInfo get_ram_info()
 {
     // Define the ram info struct
-    struct RamInfo data_from_ram = { 0 };
+    RamInfo data_from_ram = { 0 };
 
     // read /proc/meminfo
     FILE* file = fopen("/proc/meminfo", "r");
