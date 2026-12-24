@@ -9,6 +9,7 @@
 
 #include "table.h"
 #include <data_calculator.h>
+#include <ip.h>
 #include <os_info.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -26,6 +27,7 @@ typedef struct {
 static void make_ram_table(void);
 static void make_resources_table(void);
 static void make_os_info_table(void);
+static void make_ip_table(void);
 static RowValues pass_data_to_units(unsigned long kb, unsigned long total_kb);
 static RowValues pass_bytes_to_units(unsigned long long bytes, unsigned long long total_bytes);
 
@@ -37,6 +39,8 @@ void mole(void)
     make_ram_table();
     make_resources_table();
     make_os_info_table();
+    /* make_net_table(); */
+    make_ip_table();
 }
 
 static void make_ram_table(void)
@@ -150,7 +154,13 @@ static void make_os_info_table(void)
 
 /* static void make_net_table() { } */
 
-/* static void make_ip_table() { } */
+static void make_ip_table(void)
+{
+    IpInfo ip_data = get_ip_info();
+
+    const char* ip_values[] = { ip_data.ip };
+    write_row("IP", ip_values, ARRAY_SIZE(ip_values));
+}
 
 static RowValues pass_data_to_units(unsigned long kb, unsigned long total_kb)
 {
