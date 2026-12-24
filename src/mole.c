@@ -10,9 +10,11 @@
 #include "table.h"
 #include <data_calculator.h>
 #include <os_info.h>
-#include <ram.h>
 #include <stddef.h>
 #include <stdio.h>
+
+#include <ram.h>
+#include <resources.h>
 
 typedef struct {
     char bytes[32];
@@ -22,7 +24,10 @@ typedef struct {
 } RowValues;
 
 static void make_ram_table(void);
+static void make_resources_table(void);
+static void make_os_info_table(void);
 static RowValues pass_data_to_units(unsigned long kb, unsigned long total_kb);
+static RowValues pass_bytes_to_units(unsigned long long bytes, unsigned long long total_bytes);
 
 #define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
 
@@ -30,6 +35,8 @@ void mole(void)
 {
     make_mole_header();
     make_ram_table();
+    make_resources_table();
+    make_os_info_table();
 }
 
 static void make_ram_table(void)
@@ -75,10 +82,48 @@ static void make_ram_table(void)
     write_row("Swap Free", swap_free_values, ARRAY_SIZE(swap_free_values));
 }
 
-/* static void make_os_info_table() { } */
+static void make_resources_table(void)
+{
+    // SubHeader
+    const char* resources_columns[] = { "Bytes", "GigaBytes", "TeraBytes", "Percent" };
+    SubHeader resources_header = {
+        "RESOURSES",
+        resources_columns,
+        ARRAY_SIZE(resources_columns),
+    };
+    write_subheader_with_columns(&resources_header);
+
+    /*---------------*
+     * Writing Rows
+     *--------------*/
+    Resources resources_info = get_resources_info();
+
+    // disk_total
+    RowValues disk_total_info = pass_bytes_to_units(resources_info.disk_total, resources_info.disk_total);
+    const char* disk_total_values[] = { disk_total_info.bytes, disk_total_info.gb, disk_total_info.tb, disk_total_info.percent };
+    write_row("Disk Total", disk_total_values, ARRAY_SIZE(disk_total_values));
+
+    // disk_used
+    RowValues disk_used_info = pass_bytes_to_units(resources_info.disk_used, resources_info.disk_total);
+    const char* disk_used_values[] = { disk_used_info.bytes, disk_used_info.gb, disk_used_info.tb, disk_used_info.percent };
+    write_row("Disk Used", disk_used_values, ARRAY_SIZE(disk_used_values));
+
+    // disk_free
+    RowValues disk_free_info = pass_bytes_to_units(resources_info.disk_free, resources_info.disk_total);
+    const char* disk_free_values[] = { disk_free_info.bytes, disk_free_info.gb, disk_free_info.tb, disk_free_info.percent };
+    write_row("Disk Free", disk_free_values, ARRAY_SIZE(disk_free_values));
+}
+
 /* static void make_cpu_gpu_table() { } */
-/* static void make_resources_table() { } */
+
+static void make_os_info_table(void)
+{
+    // Subheader
+    write_subheader_without_columns("OS INFO");
+}
+
 /* static void make_net_table() { } */
+
 /* static void make_ip_table() { } */
 
 static RowValues pass_data_to_units(unsigned long kb, unsigned long total_kb)
@@ -89,6 +134,18 @@ static RowValues pass_data_to_units(unsigned long kb, unsigned long total_kb)
     snprintf(values.gb, sizeof(values.gb), "%.2f", kb_to_gb(kb));
     snprintf(values.tb, sizeof(values.tb), "%.4f", kb_to_tb(kb));
     snprintf(values.percent, sizeof(values.percent), "%.2f%%", bytes_to_percent(kb, total_kb));
+
+    return values;
+}
+
+static RowValues pass_bytes_to_units(unsigned long long bytes, unsigned long long total_bytes)
+{
+    RowValues values;
+
+    snprintf(values.bytes, sizeof(values.bytes), "%llu", bytes);
+    snprintf(values.gb, sizeof(values.gb), "%.2f", bytes_to_gb(bytes));
+    snprintf(values.tb, sizeof(values.tb), "%.4f", bytes_to_tb(bytes));
+    snprintf(values.percent, sizeof(values.percent), "%.2f%%", bytes_to_percent(bytes, total_bytes));
 
     return values;
 }

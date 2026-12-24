@@ -11,7 +11,7 @@ typedef struct {
 
 void make_mole_header();
 void write_subheader_with_columns(SubHeader* s);
-void write_subheader_without_columns();
+void write_subheader_without_columns(char* subheader_name);
 void write_ip_table();
 void write_row(const char* name, const char* const* data_arr, size_t arr_size);
 

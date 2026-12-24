@@ -47,8 +47,10 @@ void write_subheader_with_columns(SubHeader* s)
     printf("\n");
 }
 
-void write_subheader_without_columns()
+void write_subheader_without_columns(char* subheader_name)
 {
+    printf("|%s|", subheader_name);
+    printf("\n");
 }
 
 void write_row(const char* name, const char* const* data_arr, size_t arr_size)
@@ -59,4 +61,3 @@ void write_row(const char* name, const char* const* data_arr, size_t arr_size)
     }
     printf("\n");
 }
-

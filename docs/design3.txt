@@ -13,6 +13,7 @@
 |----------------------------------------------------------|
 |   RESOURSES    | Bytes | GigaBytes | TeraBytes | Percent |
 |----------------------------------------------------------|
+| Disk Total     :                                         |
 | Disk Usage     :                                         |
 | Disk Free      :                                         |
 | VRAM Total     :                                         |

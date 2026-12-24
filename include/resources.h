@@ -1,12 +1,12 @@
 #ifndef RESOURCES
 #define RESOURCES value
 
-struct Resources get_resources_info();
+typedef struct {
+    unsigned long long disk_total;
+    unsigned long long disk_used;
+    unsigned long long disk_free;
+} Resources;
 
-struct Resources {
-	unsigned long long disk_total;
-	unsigned long long disk_used;
-	unsigned long long disk_free;
-};
+Resources get_resources_info();
 
 #endif /* ifndef RESOURCES */
