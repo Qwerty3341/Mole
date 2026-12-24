@@ -120,6 +120,32 @@ static void make_os_info_table(void)
 {
     // Subheader
     write_subheader_without_columns("OS INFO");
+
+    // Rows
+    OsInfo os_data = get_os_info();
+
+    const char* os_values[] = { os_data.os_name };
+    write_row("OS", os_values, ARRAY_SIZE(os_values));
+
+    const char* distro_values[] = { os_data.distro };
+    write_row("Distro", distro_values, ARRAY_SIZE(distro_values));
+
+    const char* hostname_values[] = { os_data.hostname };
+    write_row("Hostname", hostname_values, ARRAY_SIZE(hostname_values));
+
+    const char* kernel_version_values[] = { os_data.kernel_version };
+    write_row("Kernel Version", kernel_version_values, ARRAY_SIZE(kernel_version_values));
+
+    const char* kernel_compilation_values[] = { os_data.kernel_compilation };
+    write_row("Kernel Compilation", kernel_compilation_values, ARRAY_SIZE(kernel_compilation_values));
+
+    const char* architecture_values[] = { os_data.architecture };
+    write_row("Architecture", architecture_values, ARRAY_SIZE(architecture_values));
+
+    char packages[32];
+    snprintf(packages, sizeof(packages), "%lu", os_data.packages);
+    const char* packages_values[] = { packages };
+    write_row("Packages", packages_values, ARRAY_SIZE(packages_values));
 }
 
 /* static void make_net_table() { } */
